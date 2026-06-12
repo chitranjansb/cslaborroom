@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!-- 
+  ICON GENERATOR — open this file in Chrome, 
+  then right-click each icon and Save Image As.
+  Save them into your icons/ folder.
+-->
+<html>
+<head>
+  <title>LRA Icon Generator</title>
+  <style>
+    body { 
+      background: #1e293b; 
+      display: flex; 
+      flex-direction: column;
+      align-items: center; 
+      padding: 40px; 
+      font-family: system-ui; 
+      color: white;
+      gap: 24px;
+    }
+    h1 { color: #38bdf8; margin-bottom: 8px; }
+    p  { color: #94a3b8; margin-bottom: 24px; font-size: 14px; }
+    .icon-wrap { text-align: center; }
+    canvas { 
+      border-radius: 22%; 
+      display: block; 
+      margin-bottom: 8px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+    .label { font-size: 13px; color: #94a3b8; }
+    .instruction {
+      background: #334155;
+      border-radius: 12px;
+      padding: 16px 24px;
+      font-size: 14px;
+      line-height: 1.7;
+      max-width: 400px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>🏥 LRA Icon Generator</h1>
+  <p>Right-click each canvas → "Save image as..." → save to your icons/ folder</p>
+
+  <div class="instruction">
+    <strong>Steps:</strong><br>
+    1. Right-click the 192×192 canvas below<br>
+    2. Click "Save image as..."<br>
+    3. Name it <code>icon-192.png</code><br>
+    4. Save in your <code>icons/</code> folder<br>
+    5. Repeat for 512×512 → <code>icon-512.png</code>
+  </div>
+
+  <div class="icon-wrap">
+    <canvas id="icon192" width="192" height="192"></canvas>
+    <div class="label">icon-192.png → Right-click → Save image as</div>
+  </div>
+
+  <div class="icon-wrap">
+    <canvas id="icon512" width="512" height="512"></canvas>
+    <div class="label">icon-512.png → Right-click → Save image as</div>
+  </div>
+
+  <script>
+    function drawIcon(canvasId, size) {
+      const canvas = document.getElementById(canvasId);
+      const ctx    = canvas.getContext('2d');
+      const s      = size;
+
+      // Background gradient
+      const grad = ctx.createLinearGradient(0, 0, s, s);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(1, '#1e3a5f');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, s, s, s * 0.22);
+      ctx.fill();
+
+      // Subtle cross shape (medical)
+      const cx = s / 2;
+      const cy = s / 2;
+      const arm = s * 0.28;
+      const w   = s * 0.10;
+
+      ctx.fillStyle = 'rgba(56,189,248,0.15)';
+      // Horizontal bar
+      ctx.fillRect(cx - arm, cy - w/2, arm*2, w);
+      // Vertical bar
+      ctx.fillRect(cx - w/2, cy - arm, w, arm*2);
+
+      // Hospital emoji / icon — draw text
+      ctx.textAlign    = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font         = `${s * 0.38}px serif`;
+      ctx.fillText('🏥', cx, cy - s * 0.04);
+
+      // App name text
+      ctx.fillStyle = '#38bdf8';
+      ctx.font      = `bold ${s * 0.09}px system-ui, sans-serif`;
+      ctx.fillText('LRA', cx, cy + s * 0.30);
+
+      // Thin accent ring
+      ctx.strokeStyle = 'rgba(56,189,248,0.3)';
+      ctx.lineWidth   = s * 0.015;
+      ctx.beginPath();
+      ctx.roundRect(s*0.04, s*0.04, s*0.92, s*0.92, s*0.18);
+      ctx.stroke();
+    }
+
+    drawIcon('icon192', 192);
+    drawIcon('icon512', 512);
+  </script>
+</body>
+</html>

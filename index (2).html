@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Makes it mobile-friendly -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Labor Room Assistant</title>
+
+  <!-- PWA: lets browser know this is an installable app -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LRA" />
+
+  <!-- App icon for iOS -->
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <!-- Your stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="dark-mode">
+
+  <!-- ═══════════════════════════════════════════
+       TOP NAVIGATION BAR
+  ═══════════════════════════════════════════ -->
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <span class="app-icon">🏥</span>
+      <span class="app-title" id="appTitle">Labor Room Assistant</span>
+    </div>
+    <div class="top-bar-right">
+      <!-- Dark mode toggle -->
+      <button class="icon-btn" onclick="toggleDarkMode()" title="Toggle dark mode" id="themeBtn">🌙</button>
+      <!-- Language toggle Hindi/English -->
+      <button class="icon-btn lang-btn" onclick="toggleLanguage()" id="langBtn">हि</button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       EMERGENCY QUICK BUTTONS (always visible)
+  ═══════════════════════════════════════════ -->
+  <section class="emergency-bar">
+    <button class="emergency-btn" onclick="showEmergency('pph')">
+      <span class="em-icon">🩸</span>
+      <span class="em-label" data-en="PPH" data-hi="PPH">PPH</span>
+    </button>
+    <button class="emergency-btn" onclick="showEmergency('eclampsia')">
+      <span class="em-icon">⚡</span>
+      <span class="em-label" data-en="Eclampsia" data-hi="एक्लेम्पसिया">Eclampsia</span>
+    </button>
+    <button class="emergency-btn" onclick="showEmergency('nrp')">
+      <span class="em-icon">👶</span>
+      <span class="em-label" data-en="NRP" data-hi="NRP">NRP</span>
+    </button>
+    <button class="emergency-btn" onclick="showEmergency('cord')">
+      <span class="em-icon">🚨</span>
+      <span class="em-label" data-en="Cord" data-hi="गर्भनाल">Cord</span>
+    </button>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       BOTTOM NAVIGATION (tab bar)
+  ═══════════════════════════════════════════ -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="showTab('patients')" id="nav-patients">
+      <span class="nav-icon">👩</span>
+      <span class="nav-label" data-en="Patients" data-hi="मरीज़">Patients</span>
+    </button>
+    <button class="nav-btn" onclick="showTab('calculators')" id="nav-calculators">
+      <span class="nav-icon">🧮</span>
+      <span class="nav-label" data-en="Calculate" data-hi="कैलकुलेटर">Calculate</span>
+    </button>
+    <button class="nav-btn" onclick="showTab('contraction')" id="nav-contraction">
+      <span class="nav-icon">⏱️</span>
+      <span class="nav-label" data-en="Timer" data-hi="टाइमर">Timer</span>
+    </button>
+    <button class="nav-btn" onclick="showTab('info')" id="nav-info">
+      <span class="nav-icon">ℹ️</span>
+      <span class="nav-label" data-en="Info" data-hi="जानकारी">Info</span>
+    </button>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN CONTENT AREA — all tabs live here
+  ═══════════════════════════════════════════ -->
+  <main class="main-content">
+
+    <!-- ─────────────────────────────────────────
+         TAB 1: PATIENTS
+    ───────────────────────────────────────── -->
+    <section id="tab-patients" class="tab active">
+
+      <div class="section-header">
+        <h2 class="section-title" data-en="Patient Records" data-hi="मरीज़ रिकॉर्ड">Patient Records</h2>
+        <button class="btn-primary" onclick="showAddPatient()">
+          <span data-en="+ Add Patient" data-hi="+ मरीज़ जोड़ें">+ Add Patient</span>
+        </button>
+      </div>
+
+      <!-- Add Patient Form (hidden by default) -->
+      <div id="patientForm" class="card form-card hidden">
+        <h3 class="card-title" data-en="New Patient Entry" data-hi="नया मरीज़">New Patient Entry</h3>
+
+        <div class="form-group">
+          <label data-en="Patient Name / ID" data-hi="नाम / पहचान">Patient Name / ID</label>
+          <input type="text" id="pName" placeholder="e.g. Sita Devi / P001" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label data-en="Age (years)" data-hi="उम्र (वर्ष)">Age (years)</label>
+            <input type="number" id="pAge" placeholder="e.g. 25" />
+          </div>
+          <div class="form-group">
+            <label data-en="Gravida/Para" data-hi="ग्रेविडा/पारा">Gravida/Para</label>
+            <input type="text" id="pGravida" placeholder="e.g. G2P1" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label data-en="Last Menstrual Period (LMP)" data-hi="अंतिम माहवारी (LMP)">Last Menstrual Period (LMP)</label>
+          <input type="date" id="pLMP" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label data-en="Admission Date" data-hi="भर्ती तारीख">Admission Date</label>
+            <input type="date" id="pAdmDate" />
+          </div>
+          <div class="form-group">
+            <label data-en="Admission Time" data-hi="भर्ती समय">Admission Time</label>
+            <input type="time" id="pAdmTime" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label data-en="Presenting Complaint" data-hi="मुख्य समस्या">Presenting Complaint</label>
+          <textarea id="pComplaint" rows="2" placeholder="e.g. Labour pains, leaking PV..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label data-en="BP (mmHg)" data-hi="BP">BP (mmHg)</label>
+            <input type="text" id="pBP" placeholder="120/80" />
+          </div>
+          <div class="form-group">
+            <label data-en="Pulse (bpm)" data-hi="नाड़ी">Pulse (bpm)</label>
+            <input type="number" id="pPulse" placeholder="80" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label data-en="Cervical Dilation (cm)" data-hi="सर्विक्स (cm)">Cervical Dilation (cm)</label>
+            <input type="number" id="pCervix" placeholder="4" min="0" max="10" />
+          </div>
+          <div class="form-group">
+            <label data-en="FHR (bpm)" data-hi="FHR (bpm)">FHR (bpm)</label>
+            <input type="number" id="pFHR" placeholder="140" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label data-en="Notes" data-hi="नोट्स">Notes</label>
+          <textarea id="pNotes" rows="2" placeholder="Any additional notes..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-secondary" onclick="hideAddPatient()" data-en="Cancel" data-hi="रद्द करें">Cancel</button>
+          <button class="btn-primary" onclick="savePatient()" data-en="Save Patient" data-hi="सेव करें">Save Patient</button>
+        </div>
+      </div>
+
+      <!-- Patient List -->
+      <div id="patientList" class="patient-list">
+        <!-- Patients will appear here dynamically -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">👩‍⚕️</div>
+          <p data-en="No patients yet. Tap + Add Patient to begin." 
+             data-hi="अभी कोई मरीज़ नहीं। + मरीज़ जोड़ें दबाएं।">
+            No patients yet. Tap + Add Patient to begin.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         TAB 2: CALCULATORS
+    ───────────────────────────────────────── -->
+    <section id="tab-calculators" class="tab">
+      <h2 class="section-title" data-en="Obstetric Calculators" data-hi="प्रसूति कैलकुलेटर">Obstetric Calculators</h2>
+
+      <!-- Calculator Selector Tabs -->
+      <div class="calc-tabs">
+        <button class="calc-tab active" onclick="showCalc('edd')">EDD</button>
+        <button class="calc-tab" onclick="showCalc('ga')">GA</button>
+        <button class="calc-tab" onclick="showCalc('bishop')">Bishop</button>
+        <button class="calc-tab" onclick="showCalc('shock')">Shock</button>
+      </div>
+
+      <!-- EDD Calculator -->
+      <div id="calc-edd" class="calc-panel card active">
+        <h3 class="card-title" data-en="EDD Calculator" data-hi="EDD कैलकुलेटर">EDD Calculator</h3>
+        <p class="card-desc" data-en="Expected Date of Delivery using Naegele's Rule" 
+           data-hi="नेगेले नियम से प्रसव की संभावित तारीख">
+           Expected Date of Delivery using Naegele's Rule
+        </p>
+        <div class="form-group">
+          <label data-en="Last Menstrual Period (LMP)" data-hi="अंतिम माहवारी (LMP)">Last Menstrual Period (LMP)</label>
+          <input type="date" id="eddLMP" onchange="calcEDD()" />
+        </div>
+        <div id="eddResult" class="result-box hidden"></div>
+      </div>
+
+      <!-- Gestational Age Calculator -->
+      <div id="calc-ga" class="calc-panel card">
+        <h3 class="card-title" data-en="Gestational Age" data-hi="गर्भकाल">Gestational Age</h3>
+        <p class="card-desc" data-en="Calculate how many weeks pregnant" data-hi="कितने हफ्ते का गर्भ है">
+          Calculate how many weeks pregnant
+        </p>
+        <div class="form-group">
+          <label data-en="Last Menstrual Period (LMP)" data-hi="अंतिम माहवारी (LMP)">Last Menstrual Period (LMP)</label>
+          <input type="date" id="gaLMP" onchange="calcGA()" />
+        </div>
+        <div id="gaResult" class="result-box hidden"></div>
+      </div>
+
+      <!-- Bishop Score Calculator -->
+      <div id="calc-bishop" class="calc-panel card">
+        <h3 class="card-title" data-en="Bishop Score" data-hi="बिशप स्कोर">Bishop Score</h3>
+        <p class="card-desc" data-en="Cervical favorability for induction" data-hi="प्रेरण के लिए सर्विक्स की तैयारी">
+          Cervical favorability for induction
+        </p>
+
+        <div class="bishop-table">
+          <!-- Dilation -->
+          <div class="form-group">
+            <label data-en="Dilation (cm)" data-hi="फैलाव (cm)">Dilation (cm)</label>
+            <select id="bDilation" onchange="calcBishop()">
+              <option value="0">0 cm → 0</option>
+              <option value="1">1–2 cm → 1</option>
+              <option value="2">3–4 cm → 2</option>
+              <option value="3">5+ cm → 3</option>
+            </select>
+          </div>
+          <!-- Effacement -->
+          <div class="form-group">
+            <label data-en="Effacement (%)" data-hi="पतलापन (%)">Effacement (%)</label>
+            <select id="bEffacement" onchange="calcBishop()">
+              <option value="0">0–30% → 0</option>
+              <option value="1">40–50% → 1</option>
+              <option value="2">60–70% → 2</option>
+              <option value="3">80%+ → 3</option>
+            </select>
+          </div>
+          <!-- Station -->
+          <div class="form-group">
+            <label data-en="Station" data-hi="स्टेशन">Station</label>
+            <select id="bStation" onchange="calcBishop()">
+              <option value="0">-3 → 0</option>
+              <option value="1">-2 → 1</option>
+              <option value="2">-1/0 → 2</option>
+              <option value="3">+1/+2 → 3</option>
+            </select>
+          </div>
+          <!-- Consistency -->
+          <div class="form-group">
+            <label data-en="Consistency" data-hi="कठोरता">Consistency</label>
+            <select id="bConsistency" onchange="calcBishop()">
+              <option value="0">Firm → 0</option>
+              <option value="1">Medium → 1</option>
+              <option value="2">Soft → 2</option>
+            </select>
+          </div>
+          <!-- Position -->
+          <div class="form-group">
+            <label data-en="Position" data-hi="स्थिति">Position</label>
+            <select id="bPosition" onchange="calcBishop()">
+              <option value="0">Posterior → 0</option>
+              <option value="1">Mid → 1</option>
+              <option value="2">Anterior → 2</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="bishopResult" class="result-box hidden"></div>
+      </div>
+
+      <!-- Shock Index Calculator -->
+      <div id="calc-shock" class="calc-panel card">
+        <h3 class="card-title" data-en="Shock Index" data-hi="शॉक इंडेक्स">Shock Index</h3>
+        <p class="card-desc" data-en="Pulse ÷ Systolic BP — detects haemodynamic instability" 
+           data-hi="नाड़ी ÷ सिस्टोलिक BP — रक्त संचार संकट जांच">
+           Pulse ÷ Systolic BP — detects haemodynamic instability
+        </p>
+        <div class="form-row">
+          <div class="form-group">
+            <label data-en="Pulse (bpm)" data-hi="नाड़ी (bpm)">Pulse (bpm)</label>
+            <input type="number" id="siPulse" placeholder="80" oninput="calcShock()" />
+          </div>
+          <div class="form-group">
+            <label data-en="Systolic BP (mmHg)" data-hi="सिस्टोलिक BP">Systolic BP (mmHg)</label>
+            <input type="number" id="siSBP" placeholder="120" oninput="calcShock()" />
+          </div>
+        </div>
+        <div id="shockResult" class="result-box hidden"></div>
+      </div>
+
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         TAB 3: CONTRACTION TIMER
+    ───────────────────────────────────────── -->
+    <section id="tab-contraction" class="tab">
+      <h2 class="section-title" data-en="Contraction Timer" data-hi="संकुचन टाइमर">Contraction Timer</h2>
+
+      <div class="card timer-card">
+        <div class="timer-display">
+          <div class="timer-main" id="timerDisplay">00:00</div>
+          <div class="timer-label" id="timerStatus" data-en="Press START when contraction begins" 
+               data-hi="संकुचन शुरू होने पर START दबाएं">
+            Press START when contraction begins
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button class="btn-timer-start" id="startBtn" onclick="startContraction()">
+            <span data-en="START" data-hi="शुरू">START</span>
+          </button>
+          <button class="btn-timer-stop hidden" id="stopBtn" onclick="stopContraction()">
+            <span data-en="STOP" data-hi="रुकें">STOP</span>
+          </button>
+        </div>
+
+        <button class="btn-secondary" onclick="resetTimer()" style="margin-top:12px; width:100%">
+          <span data-en="Reset All" data-hi="रीसेट करें">Reset All</span>
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="card stats-card">
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-value" id="statCount">0</div>
+            <div class="stat-label" data-en="Contractions" data-hi="संकुचन">Contractions</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="statAvgDuration">--</div>
+            <div class="stat-label" data-en="Avg Duration" data-hi="औसत अवधि">Avg Duration</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="statAvgInterval">--</div>
+            <div class="stat-label" data-en="Avg Interval" data-hi="औसत अंतराल">Avg Interval</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value" id="statFrequency">--</div>
+            <div class="stat-label" data-en="Freq/10min" data-hi="आवृत्ति/10मि">Freq/10min</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contraction Log -->
+      <div class="card" id="contractionLog">
+        <h3 class="card-title" data-en="Contraction Log" data-hi="संकुचन लॉग">Contraction Log</h3>
+        <div id="contractionEntries">
+          <p class="muted-text" data-en="No contractions recorded yet." data-hi="अभी कोई संकुचन नहीं।">
+            No contractions recorded yet.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────────────────────────────────────
+         TAB 4: INFO (Privacy + Legal + Install)
+    ───────────────────────────────────────── -->
+    <section id="tab-info" class="tab">
+      <h2 class="section-title" data-en="Information" data-hi="जानकारी">Information</h2>
+
+      <!-- Install PWA Card -->
+      <div class="card" id="installCard">
+        <h3 class="card-title">📲 <span data-en="Install as App" data-hi="ऐप के रूप में इंस्टॉल करें">Install as App</span></h3>
+        <p data-en="Install this on your phone's home screen for instant access — works offline too!"
+           data-hi="इसे अपने फोन की होम स्क्रीन पर इंस्टॉल करें — बिना इंटरनेट भी चलता है!">
+          Install this on your phone's home screen for instant access — works offline too!
+        </p>
+        <button class="btn-primary" id="installBtn" onclick="installApp()" style="margin-top:12px; width:100%">
+          <span data-en="Install App" data-hi="ऐप इंस्टॉल करें">Install App</span>
+        </button>
+        <p class="muted-text" style="margin-top:8px" 
+           data-en="On iOS: tap Share → Add to Home Screen"
+           data-hi="iOS पर: Share → Add to Home Screen दबाएं">
+           On iOS: tap Share → Add to Home Screen
+        </p>
+      </div>
+
+      <!-- About -->
+      <div class="card">
+        <h3 class="card-title">ℹ️ <span data-en="About" data-hi="के बारे में">About</span></h3>
+        <p data-en="Labor Room Assistant v1.0 — A mobile-first utility tool for obstetric healthcare professionals."
+           data-hi="Labor Room Assistant v1.0 — प्रसूति स्वास्थ्य कर्मियों के लिए एक मोबाइल-फर्स्ट उपकरण।">
+           Labor Room Assistant v1.0 — A mobile-first utility tool for obstetric healthcare professionals.
+        </p>
+        <p class="muted-text" style="margin-top:8px" 
+           data-en="All data is stored locally on your device only. Nothing is sent to any server."
+           data-hi="सभी डेटा केवल आपके डिवाइस पर संग्रहीत है। कुछ भी सर्वर पर नहीं भेजा जाता।">
+           All data is stored locally on your device only. Nothing is sent to any server.
+        </p>
+      </div>
+
+      <!-- Legal Disclaimer -->
+      <div class="card disclaimer-card">
+        <h3 class="card-title">⚖️ <span data-en="Legal Disclaimer" data-hi="कानूनी अस्वीकरण">Legal Disclaimer</span></h3>
+        <div class="disclaimer-text">
+          <p data-en="This application is designed as a clinical reference aid for qualified medical professionals only. It does NOT replace clinical judgment, institutional protocols, or standard medical guidelines."
+             data-hi="यह ऐप केवल योग्य चिकित्सा पेशेवरों के लिए एक नैदानिक संदर्भ सहायता है। यह नैदानिक निर्णय, संस्थागत प्रोटोकॉल या मानक चिकित्सा दिशानिर्देशों की जगह नहीं लेता।">
+            This application is designed as a clinical reference aid for qualified medical professionals only. It does NOT replace clinical judgment, institutional protocols, or standard medical guidelines.
+          </p>
+          <p data-en="All calculators provide estimates only. Always verify with current evidence-based guidelines. The developers assume no liability for clinical decisions made using this tool."
+             data-hi="सभी कैलकुलेटर केवल अनुमान प्रदान करते हैं। हमेशा वर्तमान साक्ष्य-आधारित दिशानिर्देशों से सत्यापित करें। डेवलपर्स इस टूल का उपयोग करके किए गए नैदानिक निर्णयों के लिए कोई दायित्व नहीं लेते।">
+            All calculators provide estimates only. Always verify with current evidence-based guidelines. The developers assume no liability for clinical decisions made using this tool.
+          </p>
+          <p data-en="Emergency protocols shown are for reference only and may not reflect your institution's current guidelines. In an emergency, always follow your local protocols and call for senior help immediately."
+             data-hi="दिखाए गए आपातकालीन प्रोटोकॉल केवल संदर्भ के लिए हैं। आपातकाल में हमेशा अपने स्थानीय प्रोटोकॉल का पालन करें और तुरंत वरिष्ठ सहायता बुलाएं।">
+            Emergency protocols shown are for reference only and may not reflect your institution's current guidelines. In an emergency, always follow your local protocols and call for senior help immediately.
+          </p>
+        </div>
+      </div>
+
+      <!-- Privacy Policy -->
+      <div class="card">
+        <h3 class="card-title">🔒 <span data-en="Privacy Policy" data-hi="गोपनीयता नीति">Privacy Policy</span></h3>
+        <div class="disclaimer-text">
+          <p><strong data-en="Data Storage:" data-hi="डेटा भंडारण:">Data Storage:</strong>
+            <span data-en="All patient information is stored exclusively in your browser's local storage on your device. No data is transmitted, uploaded, or shared with any third party or server."
+                  data-hi="सभी रोगी जानकारी केवल आपके डिवाइस के ब्राउज़र की लोकल स्टोरेज में संग्रहीत की जाती है।">
+              All patient information is stored exclusively in your browser's local storage on your device. No data is transmitted, uploaded, or shared with any third party or server.
+            </span>
+          </p>
+          <p><strong data-en="Data Deletion:" data-hi="डेटा हटाना:">Data Deletion:</strong>
+            <span data-en="Clearing your browser data will permanently erase all records. You are responsible for data backup."
+                  data-hi="ब्राउज़र डेटा साफ़ करने से सभी रिकॉर्ड स्थायी रूप से मिट जाएंगे।">
+              Clearing your browser data will permanently erase all records. You are responsible for data backup.
+            </span>
+          </p>
+          <p><strong data-en="Patient Confidentiality:" data-hi="रोगी गोपनीयता:">Patient Confidentiality:</strong>
+            <span data-en="Users are responsible for maintaining patient confidentiality as required by applicable law (HIPAA, DPDP Act etc.)."
+                  data-hi="उपयोगकर्ता लागू कानून (DPDP अधिनियम आदि) के अनुसार रोगी की गोपनीयता बनाए रखने के लिए जिम्मेदार हैं।">
+              Users are responsible for maintaining patient confidentiality as required by applicable law (HIPAA, DPDP Act etc.).
+            </span>
+          </p>
+          <p><strong data-en="No Analytics:" data-hi="कोई विश्लेषण नहीं:">No Analytics:</strong>
+            <span data-en="This app does not use cookies, tracking pixels, or analytics of any kind."
+                  data-hi="यह ऐप किसी भी प्रकार की कुकीज़, ट्रैकिंग या विश्लेषण का उपयोग नहीं करता।">
+              This app does not use cookies, tracking pixels, or analytics of any kind.
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Clear Data -->
+      <div class="card danger-card">
+        <h3 class="card-title">🗑️ <span data-en="Data Management" data-hi="डेटा प्रबंधन">Data Management</span></h3>
+        <p data-en="Warning: This will permanently delete ALL patient records from this device."
+           data-hi="चेतावनी: यह इस डिवाइस से सभी रोगी रिकॉर्ड स्थायी रूप से हटा देगा।">
+           Warning: This will permanently delete ALL patient records from this device.
+        </p>
+        <button class="btn-danger" onclick="clearAllData()" style="margin-top:12px; width:100%">
+          <span data-en="Clear All Data" data-hi="सारा डेटा हटाएं">Clear All Data</span>
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════
+       EMERGENCY MODAL (popup)
+  ═══════════════════════════════════════════ -->
+  <div id="emergencyModal" class="modal hidden">
+    <div class="modal-overlay" onclick="closeModal()"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Emergency</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       PATIENT DETAIL MODAL
+  ═══════════════════════════════════════════ -->
+  <div id="patientModal" class="modal hidden">
+    <div class="modal-overlay" onclick="closePatientModal()"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="patientModalTitle">Patient Details</h2>
+        <button class="modal-close" onclick="closePatientModal()">✕</button>
+      </div>
+      <div id="patientModalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Your JavaScript file -->
+  <script src="app.js"></script>
+</body>
+</html>
